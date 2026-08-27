@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="pageTitle">樂齡專注力與空間協調訓練單</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f0f0f0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 控制面板 (列印時自動隱藏) */
+    .no-print-bar {
+      background: #ffffff;
+      padding: 15px 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: center;
+      justify-content: center;
+      max-width: 950px;
+      width: 100%;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1rem;
+      font-weight: bold;
+    }
+
+    select, input[type="text"] {
+      font-size: 1rem;
+      padding: 6px 10px;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+      background: white;
+    }
+
+    .title-input {
+      width: 220px;
+    }
+
+    .btn {
+      font-size: 1.05rem;
+      font-weight: bold;
+      padding: 9px 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+      transition: background 0.2s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .btn-random { background-color: #e65100; }
+    .btn-random:hover { background-color: #ef6c00; }
+    .btn-print { background-color: #2e7d32; }
+    .btn-print:hover { background-color: #1b5e20; }
+
+    /* A4 紙張樣式 */
+    .a4-page {
+      background: white;
+      width: 210mm;
+      min-height: 297mm;
+      padding: 12mm 15mm;
+      border: 1px solid #ccc;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    /* 解答頁專用自動分頁控制 */
+    .answer-page-container {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    /* 頁首區塊：設置為居中對齊 */
+    .sheet-header {
+      border-bottom: 3px double #333;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      text-align: center;
+    }
+
+    .sheet-title {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #111;
+    }
+
+    .producer-info {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .badge-answer {
+      background-color: #d32f2f;
+      color: white;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 1.2rem;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    /* 使用者填寫資訊區塊：居中並擴大底線預留空間 */
+    .user-info {
+      font-size: 1.05rem;
+      font-weight: bold;
+      display: flex;
+      gap: 35px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    /* 將寫名字與日期的底線寬度由 90px 增加為 180px */
+    .info-line {
+      border-bottom: 2px solid #333;
+      display: inline-block;
+      width: 180px;
+    }
+
+    /* 區塊標題 */
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      background-color: #f0f0f0;
+      padding: 4px 10px;
+      border-left: 5px solid #c62828;
+      margin-bottom: 8px;
+      border-radius: 4px;
+    }
+
+    .task-block {
+      margin-bottom: 18px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .task-desc {
+      font-size: 1.05rem;
+      color: #333;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    /* 吉祥數獨樣式 */
+    .sudoku-container {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      align-items: center;
+      margin-top: 5px;
+    }
+
+    .sudoku-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 44px);
+      grid-template-rows: repeat(4, 44px);
+      gap: 2px;
+      background: #222;
+      border: 3px solid #222;
+    }
+
+    .sudoku-cell {
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      position: relative;
+    }
+
+    /* 原本題目的提示格（解答頁淡化處理） */
+    .clue-cell {
+      color: #888;
+      background-color: #f7f7f7;
+    }
+
+    /* 正確答案標示：醒目紅色圓圈 */
+    .circle-mark {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border: 3px solid #d32f2f;
+      border-radius: 50%;
+      background-color: #ffebee;
+      color: #b71c1c;
+      font-weight: bold;
+      box-shadow: 0 0 3px rgba(211, 47, 47, 0.4);
+    }
+
+    .sudoku-legend {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      background: #fafafa;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+    }
+
+    /* 雙手運筆樣式 */
+    .hand-track-container {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      align-items: center;
+      padding: 5px 0;
+    }
+
+    .track-box {
+      width: 48%;
+      height: 110px;
+      border: 2px dashed #444;
+      border-radius: 8px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+    }
+
+    .track-label {
+      position: absolute;
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #333;
+      background: rgba(255,255,255,0.85);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .label-start { left: 6px; top: 6px; }
+    .label-end { right: 6px; bottom: 6px; }
+
+    .svg-track {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 頁尾評分與簽名 */
+    .sheet-footer {
+      border-top: 1px solid #ccc;
+      padding-top: 8px;
+      margin-top: 15px;
+      text-align: center;
+      font-size: 1rem;
+      color: #555;
+      font-weight: bold;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* 列印專用樣式 (確保色彩與紅圈列印時不失真) */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body { background: white; padding: 0; }
+      .no-print-bar { display: none !important; }
+      .a4-page {
+        border: none;
+        box-shadow: none;
+        width: 100%;
+        min-height: auto;
+        padding: 8mm 12mm;
+        margin-bottom: 0;
+      }
+      .answer-page-container {
+        page-break-before: always;
+        break-before: page;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 控制選單 (列印時隱藏) -->
+  <div class="no-print-bar">
+    <div class="control-group">
+      <label for="customTitleInput">📝 訓練單標題：</label>
+      <input type="text" id="customTitleInput" class="title-input" value="樂齡專注力與空間協調訓練單" placeholder="自訂標題...">
+    </div>
+
+    <div class="control-group">
+      <label for="difficultySelect">🎚️ 難易度：</label>
+      <select id="difficultySelect">
+        <option value="easy">簡單 (少空格/平緩線條)</option>
+        <option value="medium" selected>中等 (標準挑戰)</option>
+        <option value="hard">困難 (多空格/複雜轉折)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="sudokuCount">🧧 數獨題數：</label>
+      <select id="sudokuCount">
+        <option value="0">0 題</option>
+        <option value="1" selected>1 題</option>
+        <option value="2">2 題</option>
+        <option value="3">3 題</option>
+        <option value="4">4 題</option>
+        <option value="5">5 題</option>
+        <option value="6">6 題</option>
+        <option value="7">7 題</option>
+        <option value="8">8 題</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="handsCount">✍️ 運筆題數：</label>
+      <select id="handsCount">
+        <option value="0">0 題</option>
+        <option value="1" selected>1 題</option>
+        <option value="2">2 題</option>
+        <option value="3">3 題</option>
+        <option value="4">4 題</option>
+        <option value="5">5 題</option>
+        <option value="6">6 題</option>
+        <option value="7">7 題</option>
+        <option value="8">8 題</option>
+      </select>
+    </div>
+
+    <button class="btn btn-random" id="randomBtn">🎲 隨機生成題目與答案卷</button>
+    <button class="btn btn-print" onclick="window.print()">🖨️ 列印 (含答案卷)</button>
+  </div>
+
+  <!-- A4 題目頁區域 -->
+  <div class="a4-page">
+    <div>
+      <div class="sheet-header">
+        <div class="sheet-title" id="displayTitle">🧠 樂齡專注力與空間協調訓練單</div>
+        <div class="producer-info">製作人：呂旭華</div>
+        <div class="user-info">
+          <div>姓名：<span class="info-line"></span></div>
+          <div>日期：<span class="info-line"></span></div>
+        </div>
+      </div>
+
+      <!-- 動態題目渲染區 -->
+      <div id="contentArea"></div>
+    </div>
+
+    <div class="sheet-footer">
+      💯 完成獎勵：⭐⭐⭐⭐⭐ （指導員/家屬簽名：__________________）
+    </div>
+  </div>
+
+  <!-- A4 解答頁區域 -->
+  <div class="a4-page answer-page-container">
+    <div>
+      <div class="sheet-header">
+        <div class="sheet-title" id="displayAnswerTitle">🧠 樂齡專注力與空間協調訓練單 <span class="badge-answer">標準答案卷</span></div>
+        <div class="producer-info">製作人：呂旭華</div>
+        <div class="user-info">
+          <div>批改日期：<span class="info-line"></span></div>
+        </div>
+      </div>
+
+      <!-- 動態解答渲染區 -->
+      <div id="answerArea"></div>
+    </div>
+
+    <div class="sheet-footer">
+      🔴 標示【紅圈】者為長輩應填入的正確解答，方便指導員迅速核對。
+    </div>
+  </div>
+
+  <script>
+    // 數獨主題圖案庫
+    const sudokuThemes = [
+      ["🌸", "竹", "🎋", "菊"],
+      ["福", "祿", "壽", "喜"],
+      ["🍎", "🍌", "🍍", "🍇"],
+      ["🀄", "💰", "🧧", "🏮"],
+      ["🐱", "🐶", "🐰", "🐻"],
+      ["🐟", "🐬", "🐢", "🦀"],
+      ["🚗", "✈️", "🚀", "⛵"]
+    ];
+
+    // 運筆線條庫 (分難度)
+    const trackPaths = {
+      easy: [
+        { left: "M 10 50 Q 50 10 100 50 T 190 50", right: "M 10 50 Q 50 90 100 50 T 190 50" },
+        { left: "M 10 30 Q 100 90 190 30", right: "M 10 70 Q 100 10 190 70" },
+        { left: "M 10 20 L 100 80 L 190 20", right: "M 10 80 L 100 20 L 190 80" }
+      ],
+      medium: [
+        { left: "M 10 50 L 50 15 L 100 85 L 150 15 L 190 50", right: "M 10 50 L 50 85 L 100 15 L 150 85 L 190 50" },
+        { left: "M 10 20 Q 60 95 100 50 T 190 80", right: "M 10 80 Q 60 5 100 50 T 190 20" },
+        { left: "M 10 80 C 50 10, 80 10, 100 50 T 190 20", right: "M 10 20 C 50 90, 80 90, 100 50 T 190 80" }
+      ],
+      hard: [
+        { left: "M 10 50 C 40 5, 60 95, 100 50 C 140 5, 160 95, 190 50", right: "M 10 50 C 40 95, 60 5, 100 50 C 140 95, 160 5, 190 50" },
+        { left: "M 10 20 L 40 80 L 80 20 L 120 80 L 160 20 L 190 80", right: "M 10 80 L 40 20 L 80 80 L 120 20 L 160 80 L 190 20" },
+        { left: "M 10 50 Q 30 10 60 50 T 110 50 T 160 50 T 190 50", right: "M 10 50 Q 30 90 60 50 T 110 50 T 160 50 T 190 50" }
+      ]
+    };
+
+    const customTitleInput = document.getElementById('customTitleInput');
+    const displayTitle = document.getElementById('displayTitle');
+    const displayAnswerTitle = document.getElementById('displayAnswerTitle');
+    const pageTitle = document.getElementById('pageTitle');
+    const difficultySelect = document.getElementById('difficultySelect');
+    const sudokuCountSelect = document.getElementById('sudokuCount');
+    const handsCountSelect = document.getElementById('handsCount');
+    const randomBtn = document.getElementById('randomBtn');
+    const contentArea = document.getElementById('contentArea');
+    const answerArea = document.getElementById('answerArea');
+
+    function updateTitle() {
+      const inputVal = customTitleInput.value.trim();
+      const titleText = inputVal !== '' ? inputVal : '樂齡專注力與空間協調訓練單';
+      displayTitle.innerHTML = `🧠 ${titleText}`;
+      displayAnswerTitle.innerHTML = `🧠 ${titleText} <span class="badge-answer">標準答案卷</span>`;
+      pageTitle.innerText = titleText;
+    }
+
+    function getRandomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // 隨機生成 4x4 數獨盤面
+    function generateSudokuBoard() {
+      const base = [
+        [0, 1, 2, 3],
+        [2, 3, 0, 1],
+        [1, 0, 3, 2],
+        [3, 2, 1, 0]
+      ];
+
+      if (Math.random() > 0.5) [base[0], base[1]] = [base[1], base[0]];
+      if (Math.random() > 0.5) [base[2], base[3]] = [base[3], base[2]];
+
+      return base;
+    }
+
+    // 渲染數獨題目與解答（解答附帶紅色圓圈）
+    function renderSudoku(index, diff) {
+      const icons = sudokuThemes[getRandomInt(0, sudokuThemes.length - 1)];
+      const board = generateSudokuBoard();
+
+      let hideProbability = 0.35;
+      if (diff === 'medium') hideProbability = 0.48;
+      if (diff === 'hard') hideProbability = 0.60;
+
+      let questionGridHtml = '';
+      let answerGridHtml = '';
+
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const val = board[r][c];
+          const hide = Math.random() < hideProbability;
+          
+          if (hide) {
+            questionGridHtml += `<div class="sudoku-cell"></div>`;
+            answerGridHtml += `<div class="sudoku-cell"><span class="circle-mark">${icons[val]}</span></div>`;
+          } else {
+            questionGridHtml += `<div class="sudoku-cell">${icons[val]}</div>`;
+            answerGridHtml += `<div class="sudoku-cell clue-cell">${icons[val]}</div>`;
+          }
+        }
+      }
+
+      const questionHtml = `
+        <div class="task-block">
+          <div class="section-title">🧧 吉祥圖案 4x4 數獨（第 ${index} 題）</div>
+          <div class="task-desc">👉 請在空格中填入正確圖案，使每行、每列與 2x2 大格內的圖案都不重複：</div>
+          <div class="sudoku-container">
+            <div class="sudoku-grid">${questionGridHtml}</div>
+            <div class="sudoku-legend">
+              <b>【 本題圖案 】</b><br>
+              ${icons.map(ic => `<span style="font-size:1.4rem;">${ic}</span>`).join(' &nbsp; ')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const answerHtml = `
+        <div class="task-block">
+          <div class="section-title">🧧 吉祥圖案 4x4 數獨（第 ${index} 題解答）</div>
+          <div class="task-desc">👉 <b>紅圈 🔴</b> 標示者為長輩應填入之答案：</div>
+          <div class="sudoku-container">
+            <div class="sudoku-grid">${answerGridHtml}</div>
+            <div class="sudoku-legend">
+              <b>【 圖案對照 】</b><br>
+              ${icons.map(ic => `<span style="font-size:1.4rem;">${ic}</span>`).join(' &nbsp; ')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      return { questionHtml, answerHtml };
+    }
+
+    // 渲染雙手運筆題目與解答
+    function renderHands(index, diff) {
+      const paths = trackPaths[diff] || trackPaths.medium;
+      const selectedPath = paths[getRandomInt(0, paths.length - 1)];
+
+      const questionHtml = `
+        <div class="task-block">
+          <div class="section-title">✍️ 雙手左右開弓運筆（第 ${index} 題）</div>
+          <div class="task-desc">👉 請<b>左右手同時拿筆</b>，從「🚩起點」出發，順著虛線同時畫到「🏁終點」：</div>
+          <div class="hand-track-container">
+            <div class="track-box">
+              <span class="track-label label-start">左手起點 🚩</span>
+              <svg class="svg-track" viewBox="0 0 200 100">
+                <path d="${selectedPath.left}" fill="none" stroke="#333" stroke-width="4" stroke-dasharray="6,6"/>
+              </svg>
+              <span class="track-label label-end">🏁 終點</span>
+            </div>
+            <div class="track-box">
+              <span class="track-label label-start">右手起點 🚩</span>
+              <svg class="svg-track" viewBox="0 0 200 100">
+                <path d="${selectedPath.right}" fill="none" stroke="#333" stroke-width="4" stroke-dasharray="6,6"/>
+              </svg>
+              <span class="track-label label-end">🏁 終點</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const answerHtml = `
+        <div class="task-block">
+          <div class="section-title">✍️ 雙手左右開弓運筆（第 ${index} 題參考線）</div>
+          <div class="task-desc">👉 <b>綠色實線</b> 為標準路徑參考：</div>
+          <div class="hand-track-container">
+            <div class="track-box">
+              <span class="track-label label-start">左手 🚩</span>
+              <svg class="svg-track" viewBox="0 0 200 100">
+                <path d="${selectedPath.left}" fill="none" stroke="#2e7d32" stroke-width="5"/>
+              </svg>
+              <span class="track-label label-end">🏁 終點</span>
+            </div>
+            <div class="track-box">
+              <span class="track-label label-start">右手 🚩</span>
+              <svg class="svg-track" viewBox="0 0 200 100">
+                <path d="${selectedPath.right}" fill="none" stroke="#2e7d32" stroke-width="5"/>
+              </svg>
+              <span class="track-label label-end">🏁 終點</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      return { questionHtml, answerHtml };
+    }
+
+    // 重新生成全頁題目與答案
+    function generatePage() {
+      const diff = difficultySelect.value;
+      const sCount = parseInt(sudokuCountSelect.value);
+      const hCount = parseInt(handsCountSelect.value);
+
+      if (sCount === 0 && hCount === 0) {
+        contentArea.innerHTML = '<div style="text-align:center; padding: 40px; font-size: 1.2rem;">請至少選擇一種題目的數量！</div>';
+        answerArea.innerHTML = '<div style="text-align:center; padding: 40px; font-size: 1.2rem;">無題目答案</div>';
+        return;
+      }
+
+      let questionHtmlAll = '';
+      let answerHtmlAll = '';
+
+      for (let i = 1; i <= sCount; i++) {
+        const res = renderSudoku(i, diff);
+        questionHtmlAll += res.questionHtml;
+        answerHtmlAll += res.answerHtml;
+      }
+
+      for (let i = 1; i <= hCount; i++) {
+        const res = renderHands(i, diff);
+        questionHtmlAll += res.questionHtml;
+        answerHtmlAll += res.answerHtml;
+      }
+
+      contentArea.innerHTML = questionHtmlAll;
+      answerArea.innerHTML = answerHtmlAll;
+    }
+
+    // 事件監聽
+    customTitleInput.addEventListener('input', updateTitle);
+    difficultySelect.addEventListener('change', generatePage);
+    sudokuCountSelect.addEventListener('change', generatePage);
+    handsCountSelect.addEventListener('change', generatePage);
+    randomBtn.addEventListener('click', generatePage);
+
+    // 初始載入
+    window.onload = () => {
+      updateTitle();
+      generatePage();
+    };
+  </script>
+</body>
+</html>
